@@ -15,7 +15,7 @@
 - `dotnet build StickyPosts.sln -c Debug`: **Passed** (0 errors; 0 nullable warnings in `Core/`, `Services/StorageService.cs`, and `Services/InstallService.cs`).
 - `dotnet build StickyPosts.sln -c Release`: **Passed** (0 errors; 0 nullable warnings).
 - `dotnet test StickyPosts.sln --verbosity normal`: **Passed** (`Total tests: 42, Passed: 42`).
-- `dotnet publish src/StickyPosts/StickyPosts.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o publish`: **Passed** (`publish\StickyPosts.exe`, `279,737` bytes, SHA-256 `C74CA071BBC41F52420D618CFB4CD7FF3F3EBF1791CE4BBDFFEDCC210965608A`, verified Win32 icon present and zero local path leaks).
+- `dotnet publish src/StickyPosts/StickyPosts.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o publish`: **Passed** (`publish\StickyPosts.exe`, `279,737` bytes, SHA-256 `3B20EC224ED76FDE9FF650D1C609BF7F27CB4E819306FF181C8BE348BE9BE8E1`, verified Win32 icon present and zero local path leaks; published at `https://github.com/RBND/StickyPosts/releases/tag/v2.0.1`).
 
 ## Manual Verification Checklist (Windows 11)
 

@@ -1,149 +1,57 @@
 # StickyPosts
 
-A lightweight, feature-rich sticky note application for Windows 11, built with PyQt6.
+A lightweight, native Windows 10/11 desktop sticky-notes app built with **C# / .NET 10 (WPF)**, designed to look and behave like real paper notes without taskbar clutter, brand logos, or bloat.
 
-## ✨ Features
+## Features
 
-### **Core Functionality**
-- 🟡 Frameless, resizable sticky notes with yellow background
-- 📌 Individual pin buttons for each note (stay on top independently)
-- 🎯 Drag and resize functionality with visual feedback
-- ➕ Quick add new notes with the + button
-- ❌ Easy note deletion with the ✕ button
+- **Authentic paper look**: Soft drop shadow, darker adhesive top drag strip, folded bottom-right resize corner, and hover-only toolbar controls.
+- **5 pastel paper colors**: Yellow (default), Mint, Sky Blue, Blush Pink, and Warm Peach via the right-click menu.
+- **Core note actions**: Create, Duplicate (`+24, +24` offset), Pin Always on Top, Lock Note, and Delete (deletes immediately if empty/whitespace; asks Yes/No confirmation if it has text).
+- **Full-freeze Lock**: Locking a note freezes its position, size, text editing (text remains selectable/copyable), and blocks deletion until unlocked. Pinning, changing paper color, and duplicating remain allowed.
+- **Idle transparency**: Optional setting to smoothly fade notes to a configured opacity (`20%`–`95%`) when not hovered, not active, and no context menu or dialog is open.
+- **System tray integration**: Notes stay off the taskbar and Alt+Tab; manage everything from the tray icon (**New Note**, **Show/Hide All Notes**, **Settings…**, **Exit**) and optional **Launch when Windows starts** (`HKCU\...\Run`).
 
-### **System Integration**
-- 🖥️ System tray icon with Settings and Exit options
-- 🔧 Comprehensive settings dialog
-- 🚀 Launch on startup option (creates Windows shortcut)
-- ⌨️ Global hotkey support (default: Ctrl+Shift+S)
-- 🔒 Always-on-top toggle for all notes
+## Default Keyboard Shortcuts
 
-### **Data Management**
-- 💾 Automatic note persistence (save/load on startup)
-- 🔐 Optional AES-256 encryption with password protection
-- 🔑 Windows Credential Manager integration for secure password storage
-- ⚡ Auto-save functionality (saves as you type)
-- 📁 Compact JSON storage format
+| Scope | Action | Default Shortcut |
+|---|---|---|
+| Global (system-wide) | New Note | `Ctrl+Alt+N` |
+| Focused Note | Duplicate Note | `Ctrl+D` |
+| Focused Note | Pin / Unpin Always on Top | `Ctrl+P` |
+| Focused Note | Delete Note | `Ctrl+Shift+Delete` |
 
-### **Performance & Optimization**
-- 🧹 Automatic memory cleanup every 5 minutes
-- 📏 Text length limits to prevent excessive memory usage
-- 🎯 Note count limits (max 50 notes) for optimal performance
-- ⚡ Optimized auto-save timing (3-second delay)
-- 💾 Compact file storage (30-50% smaller files)
+> **Why `Ctrl+Shift+Delete`?** `Ctrl+Delete` is the standard Windows text-box shortcut to delete the next word, so `Ctrl+Shift+Delete` avoids interfering with normal editing.
 
-## 🚀 Setup & Run
+All four shortcuts can be customized in **Settings…** (`Tray Icon -> Settings…` or right-click a note).
 
-### **1. Create and activate virtual environment:**
+## Build, Run, Test, and Publish
+
+Requires Windows 10/11 and the **.NET 10 SDK**.
+
 ```powershell
-python -m venv venv
-.\venv\Scripts\activate
+# Build Debug and Release
+dotnet build StickyPosts.sln -c Debug
+dotnet build StickyPosts.sln -c Release
+
+# Run unit tests
+dotnet test StickyPosts.sln --verbosity normal
+
+# Run the desktop app
+dotnet run --project src/StickyPosts
+
+# Publish a single-file executable
+dotnet publish src/StickyPosts/StickyPosts.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o publish
 ```
 
-### **2. Install dependencies:**
-```powershell
-pip install -r requirements.txt
-```
+## Data Storage & Crash Safety
 
-### **3. Run the app:**
-```powershell
-python stickyposts.py
-```
+Notes and settings are stored as indented camelCase JSON under `%LocalAppData%\StickyPosts\`:
 
-## ⚙️ Settings
+- `notes.json`: Saved sticky notes (`SchemaVersion = 1`).
+- `settings.json`: Idle transparency and shortcut preferences (`SchemaVersion = 1`).
+- `*.bak`: Previous valid snapshot updated atomically via `File.Replace` on each save.
+- `*.corrupt-<timestamp>.json`: If a file cannot be parsed on startup, it is renamed (never overwritten or deleted), recovered from `.bak` if valid, and reported via a tray notification.
 
-### **General Settings**
-- **Launch on startup**: Creates shortcut in Windows Startup folder
-- **Always on top**: Makes all notes stay above other windows
-- **Reopen notes**: Automatically loads saved notes on startup
-- **Global hotkey**: Customizable keyboard shortcut for new notes
+---
 
-### **Encryption Settings**
-- **Encrypt notes**: Enable AES-256 encryption for note data
-- **Set encryption password**: Securely stored in Windows Credential Manager
-- **Prompt for password on startup**: Optional startup password verification
-
-### **Hotkey Configuration**
-- **Modifiers**: Ctrl, Shift, Alt (any combination)
-- **Key**: Any alphanumeric key
-- **Example**: Ctrl+Shift+S, Alt+N, etc.
-
-## 🔐 Encryption Features
-
-### **Security**
-- **AES-256 encryption** with PBKDF2 key derivation
-- **Salt-based encryption** for enhanced security
-- **Windows Credential Manager** for password storage
-- **No plain text passwords** stored anywhere
-
-### **Usage**
-1. Enable encryption in Settings
-2. Set a password (stored securely in Windows)
-3. Notes are automatically encrypted/decrypted
-4. Password can be changed or removed anytime
-
-## 📌 Pin Functionality
-
-### **Individual Note Control**
-- **Pin button**: 📌 on each note (left side)
-- **Visual feedback**: Yellow background when pinned
-- **Independent control**: Each note can be pinned/unpinned separately
-- **Persistent**: Pin state is saved and restored
-
-### **Always-on-Top Logic**
-- Notes stay on top if either:
-  - Global "Always on top" setting is enabled, OR
-  - Individual note is pinned
-
-## 💾 Data Storage
-
-### **Files Created**
-- `stickyposts_settings.json`: Application settings
-- `stickyposts.json`: Note data (encrypted if enabled)
-- `requirements.txt`: Python dependencies
-
-### **Storage Optimization**
-- **Compact JSON format**: 30-50% smaller files
-- **Text truncation**: Long notes automatically truncated
-- **Note limits**: Maximum 50 notes for optimal performance
-- **Auto-cleanup**: Removes deleted notes automatically
-
-## 🎯 Performance
-
-### **Resource Usage**
-- **Base RAM**: ~15-25 MB
-- **Per note**: ~2-5 MB (depending on text length)
-- **Storage**: ~1-10 KB per note
-- **Cleanup**: Automatic every 5 minutes
-
-### **Optimization Features**
-- **Memory management**: Automatic garbage collection
-- **I/O optimization**: Reduced auto-save frequency
-- **Text limits**: 10,000 characters per note
-- **Note limits**: Maximum 50 notes in memory
-
-## 🔧 Troubleshooting
-
-### **Common Issues**
-- **Virtual environment**: Make sure to activate `venv` before running
-- **Dependencies**: Install all requirements with `pip install -r requirements.txt`
-- **Startup issues**: Check Windows Startup folder for shortcut
-- **Encryption**: Verify password in Windows Credential Manager
-
-## 📋 Requirements
-
-- **OS**: Windows 11 (or Windows 10)
-- **Python**: 3.8 or higher
-- **Dependencies**: See [requirements.txt](requirements.txt)
-
-## 🔄 Updates
-
-### **Latest Features**
-- ✅ Individual note pinning
-- ✅ AES-256 encryption with Windows Credential Manager
-- ✅ Note persistence and auto-save
-- ✅ Performance optimizations
-- ✅ Compact storage format
-- ✅ Memory cleanup and management
-
-For detailed optimization information, see [OPTIMIZATION.md](OPTIMIZATION.md). 
+*Note: The previous PyQt6 version is preserved in Git history under the `legacy-pyqt6` tag; its legacy data format is not migrated.*

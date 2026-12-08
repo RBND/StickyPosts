@@ -10,6 +10,12 @@
     <RootNamespace>StickyPosts</RootNamespace>
     <Version>2.0.0</Version>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Deterministic>true</Deterministic>
+    <PathMap>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..'))=StickyPosts</PathMap>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
   </PropertyGroup>
   <ItemGroup>
     <!-- Prevent WPF/WinForms type ambiguity (Application, MessageBox, Point, Color, KeyEventArgs...) -->

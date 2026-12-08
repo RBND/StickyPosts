@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Threading;
@@ -25,6 +26,7 @@ public partial class App : Application
     private NoteWindowCoordinator? _coordinator;
     private GlobalHotkeyService? _hotkeyService;
     private StartupService? _startupService;
+    private InstallService? _installService;
     private TrayIconService? _trayService;
     private SettingsWindow? _settingsWindow;
     private bool _exiting;
@@ -62,6 +64,63 @@ public partial class App : Application
         // 3. Load settings
         var settingsResult = _storage.LoadSettings();
         _settings = settingsResult.Settings;
+
+        // 3a. Clean up moved source exe if relaunched after installing to AppData
+        var movedSource = GetInstalledFromArg(e.Args);
+        if (!string.IsNullOrWhiteSpace(movedSource) && !string.IsNullOrWhiteSpace(Environment.ProcessPath))
+        {
+            _ = InstallService.TryDeleteMovedSourceAsync(movedSource, Environment.ProcessPath);
+        }
+
+        // 3b. First-launch Install vs. Portable prompt
+        _installService = new InstallService();
+        if (_installService.ShouldPromptForInstall(_settings))
+        {
+            var prompt = new InstallPromptWindow();
+            var wantsInstall = prompt.ShowDialog() == true;
+
+            _settings.InstallPromptHandled = true;
+            try
+            {
+                _storage.SaveSettings(_settings);
+            }
+            catch
+            {
+                // Best-effort settings save before relaunch.
+            }
+
+            if (wantsInstall && !string.IsNullOrWhiteSpace(Environment.ProcessPath))
+            {
+                try
+                {
+                    var currentExe = Environment.ProcessPath;
+                    var installResult = _installService.InstallToAppData(currentExe);
+                    CleanupResources();
+
+                    var psi = new ProcessStartInfo(installResult.InstalledExePath)
+                    {
+                        UseShellExecute = true,
+                    };
+                    if (installResult.ShouldDeleteSource)
+                    {
+                        psi.ArgumentList.Add("--installed-from");
+                        psi.ArgumentList.Add(currentExe);
+                    }
+
+                    Process.Start(psi);
+                    Shutdown();
+                    return;
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(
+                        $"Could not install StickyPosts to AppData. Continuing in portable mode.\n\n{ex.Message}",
+                        "StickyPosts Setup",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
+                }
+            }
+        }
 
         // 4. Load notes
         var notesResult = _storage.LoadNotes();
@@ -104,9 +163,10 @@ public partial class App : Application
             }
         }
 
-        // 10. Refresh startup path if enabled
+        // 10. Refresh startup path and Start Menu shortcut if enabled
         _startupService = new StartupService();
         _startupService.RefreshPathIfEnabled();
+        _installService.RefreshStartMenuShortcutIfInstalled();
 
         // 11. Notify if notes or settings were recovered/corrupt
         if (notesResult.Outcome is LoadOutcome.RecoveredFromBackup or LoadOutcome.CorruptNoBackup &&
@@ -124,7 +184,7 @@ public partial class App : Application
 
     private void OpenSettingsWindow()
     {
-        if (_coordinator is null || _hotkeyService is null || _startupService is null || _storage is null)
+        if (_coordinator is null || _hotkeyService is null || _startupService is null || _installService is null || _storage is null)
         {
             return;
         }
@@ -144,6 +204,7 @@ public partial class App : Application
             _coordinator,
             _hotkeyService,
             _startupService,
+            _installService,
             saved =>
             {
                 _settings = saved;
@@ -250,5 +311,18 @@ public partial class App : Application
             "StickyPosts Error",
             MessageBoxButton.OK,
             MessageBoxImage.Error);
+    }
+
+    private static string? GetInstalledFromArg(string[] args)
+    {
+        for (var i = 0; i < args.Length - 1; i++)
+        {
+            if (string.Equals(args[i], "--installed-from", StringComparison.Ordinal))
+            {
+                return args[i + 1];
+            }
+        }
+
+        return null;
     }
 }

@@ -4,20 +4,22 @@
 
 ## Current State
 
-- Ground-up rewrite to **C# / .NET 10 (WPF)** completed across Phases 0-8.
+- Ground-up rewrite to **C# / .NET 10 (WPF)** at version **2.0.1**.
+- Added multi-resolution folded-paper application icon (`src/StickyPosts/Assets/StickyPosts.ico`) embedded in `StickyPosts.exe`, `SettingsWindow`, `InstallPromptWindow`, and `TrayIconService`.
+- Added `InstallService` and `InstallPromptWindow`: first launch outside `%LocalAppData%\Programs\StickyPosts\` prompts to install (moves single-file exe to AppData, creates Start Menu `.lnk` shortcut, and relaunches) or stay portable, with a **Show StickyPosts in Start Menu** toggle in Settings.
 - Legacy PyQt6 codebase tagged as `legacy-pyqt6` (pushed to `origin`) and removed from `main`.
-- Clean Release build configured with deterministic path mapping and no embedded PDB paths.
+- Release builds use deterministic path mapping and strip embedded PDB paths (`DebugType=none`).
 
 ## Automated Verification Results
 
-- `dotnet build StickyPosts.sln -c Debug`: **Passed** (0 errors; 0 nullable warnings in `Core/` and `Services/StorageService.cs`; `WFO0003` warning from `PerMonitorV2` in `app.manifest` with `UseWindowsForms=true`).
+- `dotnet build StickyPosts.sln -c Debug`: **Passed** (0 errors; 0 nullable warnings in `Core/`, `Services/StorageService.cs`, and `Services/InstallService.cs`).
 - `dotnet build StickyPosts.sln -c Release`: **Passed** (0 errors; 0 nullable warnings).
-- `dotnet test StickyPosts.sln --verbosity normal`: **Passed** (`Total tests: 38, Passed: 38`).
-- `dotnet publish src/StickyPosts/StickyPosts.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o publish`: **Passed** (`publish\StickyPosts.exe` produced).
+- `dotnet test StickyPosts.sln --verbosity normal`: **Passed** (`Total tests: 42, Passed: 42`).
+- `dotnet publish src/StickyPosts/StickyPosts.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o publish`: **Passed** (`publish\StickyPosts.exe`, `279,737` bytes, SHA-256 `C74CA071BBC41F52420D618CFB4CD7FF3F3EBF1791CE4BBDFFEDCC210965608A`, verified Win32 icon present and zero local path leaks).
 
 ## Manual Verification Checklist (Windows 11)
 
-1. First run: **Not run**
+1. First run (install vs. portable prompt, AppData move, Start Menu entry, exe icon): **Not run**
 2. Look (shadow, strip, folded corner, toolbar fade, 5 colors): **Not run**
 3. Global hotkey (`Ctrl+Alt+N`): **Not run**
 4. Focused shortcuts (`Ctrl+D`, `Ctrl+P`, `Ctrl+Shift+Delete`, `Ctrl+Delete` word-delete): **Not run**
@@ -32,9 +34,8 @@
 13. Shutdown flush on Windows sign-out: **Not run**
 14. Off-screen recovery: **Not run**
 15. Second launch brings new note in front without second tray icon: **Not run**
-16. Startup registry toggle (`HKCU\...\Run`): **Not run**
+16. Startup registry toggle (`HKCU\...\Run`) and Start Menu shortcut toggle: **Not run**
 
 ## Next Steps
 
-- Run `dotnet run --project src/StickyPosts` (or download/run `StickyPosts.exe` from the `v2.0.0` release) on Windows 11 and work through the manual checklist above.
-- Update the checklist statuses in this file after manual testing.
+- Run `publish\StickyPosts.exe` on Windows 11 to test the first-launch Install vs. Portable prompt, Start Menu shortcut, and embedded icon, and work through the manual checklist above.

@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:views="clr-namespace:StickyPosts.Views"
         Title="StickyPosts Settings"
+        Icon="pack://application:,,,/Assets/StickyPosts.ico"
         ResizeMode="NoResize"
         SizeToContent="WidthAndHeight"
         ShowInTaskbar="False"
@@ -140,6 +141,10 @@
 
         <CheckBox x:Name="StartupCheckBox"
                   Content="Launch StickyPosts when Windows starts"
+                  Margin="0,0,0,8" />
+
+        <CheckBox x:Name="StartMenuCheckBox"
+                  Content="Show StickyPosts in Start Menu"
                   Margin="0,0,0,20" />
 
         <!-- Action Buttons -->

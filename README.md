@@ -9,7 +9,7 @@ A lightweight, native Windows 10/11 desktop sticky-notes app built with **C# / .
 - **Core note actions**: Create, Duplicate (`+24, +24` offset), Pin Always on Top, Lock Note, and Delete (deletes immediately if empty/whitespace; asks Yes/No confirmation if it has text).
 - **Full-freeze Lock**: Locking a note freezes its position, size, text editing (text remains selectable/copyable), and blocks deletion until unlocked. Pinning, changing paper color, and duplicating remain allowed.
 - **Idle transparency**: Optional setting to smoothly fade notes to a configured opacity (`20%`–`95%`) when not hovered, not active, and no context menu or dialog is open.
-- **System tray integration**: Notes stay off the taskbar and Alt+Tab; manage everything from the tray icon (**New Note**, **Show/Hide All Notes**, **Settings…**, **Exit**) and optional **Launch when Windows starts** (`HKCU\...\Run`).
+- **System tray integration & Start Menu**: Notes stay off the taskbar and Alt+Tab; manage everything from the tray icon (**New Note**, **Show/Hide All Notes**, **Settings…**, **Exit**). On first launch outside `%LocalAppData%\Programs\StickyPosts\`, StickyPosts offers to install itself to AppData and create a Start Menu shortcut, or stay portable (with both **Launch when Windows starts** and **Show StickyPosts in Start Menu** toggles available in Settings).
 
 ## Default Keyboard Shortcuts
 

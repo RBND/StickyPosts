@@ -28,6 +28,7 @@ public sealed class AppSettings
     public string DuplicateNoteShortcut { get; set; } = DefaultDuplicateNoteShortcut;
     public string PinNoteShortcut { get; set; } = DefaultPinNoteShortcut;
     public string DeleteNoteShortcut { get; set; } = DefaultDeleteNoteShortcut;
+    public bool InstallPromptHandled { get; set; }
 
     public static double ClampOpacity(double value)
     {
@@ -48,6 +49,7 @@ public sealed class AppSettings
         DuplicateNoteShortcut = DuplicateNoteShortcut,
         PinNoteShortcut = PinNoteShortcut,
         DeleteNoteShortcut = DeleteNoteShortcut,
+        InstallPromptHandled = InstallPromptHandled,
     };
 
     public void Normalize()

@@ -28,7 +28,7 @@ public sealed class TrayIconService : IDisposable
         _openSettings = openSettings;
         _exitApp = exitApp;
 
-        (_icon, _iconHandle) = CreatePaperIcon();
+        (_icon, _iconHandle) = LoadTrayIcon();
 
         _menu = new System.Windows.Forms.ContextMenuStrip();
         var newItem = new System.Windows.Forms.ToolStripMenuItem("New Note");
@@ -126,6 +126,26 @@ public sealed class TrayIconService : IDisposable
 
     private string GetShowHideLabel() =>
         _coordinator.AreNotesHidden ? "Show All Notes" : "Hide All Notes";
+
+    private static (System.Drawing.Icon Icon, IntPtr Handle) LoadTrayIcon()
+    {
+        try
+        {
+            var streamInfo = System.Windows.Application.GetResourceStream(
+                new Uri("pack://application:,,,/Assets/StickyPosts.ico"));
+            if (streamInfo is not null)
+            {
+                using var stream = streamInfo.Stream;
+                return (new System.Drawing.Icon(stream, 32, 32), IntPtr.Zero);
+            }
+        }
+        catch
+        {
+            // Fall back to programmatically drawn icon if resource loading fails.
+        }
+
+        return CreatePaperIcon();
+    }
 
     private static (System.Drawing.Icon Icon, IntPtr Handle) CreatePaperIcon()
     {

@@ -12,6 +12,7 @@ public partial class SettingsWindow : Window
     private readonly NoteWindowCoordinator _coordinator;
     private readonly GlobalHotkeyService _hotkeyService;
     private readonly StartupService _startupService;
+    private readonly InstallService _installService;
     private readonly Action<AppSettings> _onSettingsSaved;
     private readonly bool _initializing;
     private bool _saved;
@@ -21,12 +22,14 @@ public partial class SettingsWindow : Window
         NoteWindowCoordinator coordinator,
         GlobalHotkeyService hotkeyService,
         StartupService startupService,
+        InstallService installService,
         Action<AppSettings> onSettingsSaved)
     {
         _original = currentSettings.Clone();
         _coordinator = coordinator;
         _hotkeyService = hotkeyService;
         _startupService = startupService;
+        _installService = installService;
         _onSettingsSaved = onSettingsSaved;
 
         _initializing = true;
@@ -48,6 +51,7 @@ public partial class SettingsWindow : Window
         WireCaptureBox(DeleteBox);
 
         StartupCheckBox.IsChecked = _startupService.IsEnabled();
+        StartMenuCheckBox.IsChecked = _installService.IsStartMenuShortcutEnabled();
         _initializing = false;
     }
 
@@ -123,6 +127,7 @@ public partial class SettingsWindow : Window
             DuplicateNoteShortcut = DuplicateBox.Shortcut,
             PinNoteShortcut = PinBox.Shortcut,
             DeleteNoteShortcut = DeleteBox.Shortcut,
+            InstallPromptHandled = _original.InstallPromptHandled,
         };
 
         if (HotkeyParser.HasConflicts(candidate, out var conflictMessage))
@@ -149,6 +154,7 @@ public partial class SettingsWindow : Window
         _onSettingsSaved(candidate);
         _coordinator.ApplySettings(candidate);
         _startupService.SetEnabled(StartupCheckBox.IsChecked == true);
+        _installService.SetStartMenuShortcut(StartMenuCheckBox.IsChecked == true);
 
         _saved = true;
         Close();
